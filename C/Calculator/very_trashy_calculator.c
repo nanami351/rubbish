@@ -124,8 +124,9 @@ double calculate(char *input)
 int main(int argc, char **argv) {
     char *buffer = NULL;
     if (argc == 2)
-        buffer = argv[1]
-    else {
+        buffer = argv[1];
+    else
+    {
         buffer = malloc(256 * sizeof(char));
         scanf("%255s", buffer);
     }
