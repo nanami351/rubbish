@@ -37,7 +37,7 @@ double calculate(char *input)
             operator_r = 'p';
             sscanf(input, "%lf %c %n %lf %c", &a, &operator, &len, &b, &operator_r);
             if (operator == 'g' && operator_r == 'p')
-            {e
+            {
                 break;
             }
         }
@@ -121,10 +121,15 @@ double calculate(char *input)
     return result;
 }
 
-int main()
-{
-    char buffer[256];
-    scanf("%255s", buffer);
+int main(int argc, char **argv) {
+    char *buffer = NULL;
+    if (argc == 2)
+        buffer = argv[1];
+    else
+    {
+        buffer = malloc(256 * sizeof(char));
+        scanf("%255s", buffer);
+    }
     double output = calculate(buffer);
     printf("%6f\n", output);
     return 0;
