@@ -13,7 +13,7 @@ for (( i=0; i<300; i++ )); do
         fi
         if ((opc == 1)); then
             print="$print"+"$a"
-        elif ((opc == 2)); 
+        elif ((opc == 2)); then
             print="$print"-"$a"
         elif ((opc == 3)); then
             print="$print"*"$a"
@@ -36,5 +36,10 @@ for (( i=0; i<300; i++ )); do
     fi
 done
 printf 'PASS: %d, FAIL: %d\n' "$countp" "$countf" >> test_result.txt
+printf 'PASS: %d, FAIL: %d\n' "$countp" "$countf"
+
+if [[ countf > 0 ]]; then
+    exit 1
+fi
 
 alias bcc="bc $@ | printf '%.2f'"
