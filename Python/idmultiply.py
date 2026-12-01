@@ -27,9 +27,9 @@ for n in range(countall):
                 array[n][1] += 1
                 array[o][0], array[o][1], array[o][2] = 0, 0, 0
 
-num = [[0, 100000] ,[0 , 100000] ,[0 ,100000]]
-
 # three most common IDs
+num = [[0, 0] ,[0 , 0] ,[0 ,0]]
+
 for q in range(3):
     for p in range(countall):
         if array[p][1] > num[q][1]:
@@ -44,6 +44,8 @@ for q in range(3):
 result = int(num[0][0]) * int(num[1][0]) * int(num[2][0])
 
 # three least common IDs
+num = [[0, 100000] ,[0 , 100000] ,[0 ,100000]]
+
 for q in range(3):
     for p in range(countall):
         if array[p][1] < num[q][1]:
