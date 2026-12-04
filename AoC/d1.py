@@ -1,11 +1,13 @@
-countall = 0
+countall = 0`
 
-with open('/Users/nanami/Rubbish/Python/input.txt', 'r') as f:
+with open('/Users/nanami/rubbish/AoC/d1input.txt', 'r') as f:
     for i in f.readlines():
         countall += 1
 
 array = [[0 for j in range(3)] for k in range(countall)]
 m = 0
+
+numbers = list(map(int, open('/Users/nanami/rubbish/AoC/d1input.txt', 'r').read().split()))
 
 with open('/Users/nanami/Rubbish/Python/input.txt', 'r') as f:
     for l in f.readlines():
@@ -62,3 +64,4 @@ result = int(num[0][0]) * int(num[1][0]) * int(num[2][0])
 print(array)
 print(num)
 print(result)
+sorted()
