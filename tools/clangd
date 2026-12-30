@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -e
+if [[ -n $ESP_CLANGD ]]; then exec "$ESP_CLANGD" "$@"; fi
+bins=("${IDF_TOOLS_PATH:-$HOME/.espressif}"/tools/esp-clangd/*/esp-clangd/bin/clangd)
+if [[ -x ${bins[0]} ]]; then exec "${bins[${#bins[@]}-1]}" "$@"; fi
+exec clangd "$@"

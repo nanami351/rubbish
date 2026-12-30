@@ -1,0 +1,263 @@
+{
+  "folders": [
+    {
+      "name": "rubbish",
+      "path": "."
+    },
+    {
+      "name": "esp32-hello",
+      "path": "esp32-hello"
+    }
+  ],
+  "settings": {
+    "C_Cpp.intelliSenseEngine": "disabled",
+    "C_Cpp.codeAnalysis.runAutomatically": false,
+    "clangd.path": "${workspaceFolder}/tools/clangd",
+    "clangd.arguments": [
+      "--background-index",
+      "--query-driver=/usr/bin/cc,/usr/bin/c++,**/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc,**/xtensa-esp-elf/bin/xtensa-esp32s3-elf-g++"
+    ],
+    "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
+    "python.terminal.executeInFileDir": true,
+    "cmake.configureOnOpen": false,
+    "idf.extensionActivationMode": "always",
+    "idf.openOcdConfigs": [
+      "board/esp32s3-builtin.cfg"
+    ],
+    "files.exclude": {
+      "**/.build": true,
+      "**/.cache": true,
+      "**/__pycache__": true
+    },
+    "search.exclude": {
+      "**/build": true,
+      "**/.venv": true
+    },
+    "cmake.autoDetectSourceDirectory": false,
+    "cmake.configureOnEdit": false,
+    "cmake.automaticReconfigure": false,
+    "cmake.ignoreCMakeListsMissing": true
+  },
+  "extensions": {
+    "recommendations": [
+      "ms-vscode.cpptools",
+      "llvm-vs-code-extensions.vscode-clangd",
+      "ms-python.python",
+      "ms-python.debugpy",
+      "ms-python.vscode-pylance",
+      "espressif.esp-idf-extension"
+    ]
+  },
+  "tasks": {
+    "version": "2.0.0",
+    "tasks": [
+      {
+        "label": "C/C++ · Build",
+        "type": "process",
+        "command": "${workspaceFolder:rubbish}/tools/dev",
+        "args": [
+          "build",
+          "${file}"
+        ],
+        "options": {
+          "cwd": "${workspaceFolder:rubbish}"
+        },
+        "problemMatcher": [
+          "$gcc"
+        ],
+        "group": {
+          "kind": "build",
+          "isDefault": true
+        }
+      },
+      {
+        "label": "C/C++ · Run",
+        "type": "process",
+        "command": "${workspaceFolder:rubbish}/tools/dev",
+        "args": [
+          "run",
+          "${file}"
+        ],
+        "options": {
+          "cwd": "${workspaceFolder:rubbish}"
+        },
+        "problemMatcher": [
+          "$gcc"
+        ]
+      },
+      {
+        "label": "Python · Run",
+        "type": "process",
+        "command": "${workspaceFolder:rubbish}/tools/dev",
+        "args": [
+          "python",
+          "${file}"
+        ],
+        "options": {
+          "cwd": "${workspaceFolder:rubbish}"
+        },
+        "problemMatcher": []
+      },
+      {
+        "label": "IDF · Build",
+        "type": "process",
+        "command": "${workspaceFolder:rubbish}/tools/dev",
+        "args": [
+          "build-idf",
+          "${file}"
+        ],
+        "options": {
+          "cwd": "${workspaceFolder:rubbish}"
+        },
+        "problemMatcher": [
+          "$gcc"
+        ]
+      },
+      {
+        "label": "IDF · Clean",
+        "type": "process",
+        "command": "${workspaceFolder:rubbish}/tools/dev",
+        "args": [
+          "clean",
+          "${file}"
+        ],
+        "options": {
+          "cwd": "${workspaceFolder:rubbish}"
+        },
+        "problemMatcher": []
+      },
+      {
+        "label": "IDF · Fullclean",
+        "type": "process",
+        "command": "${workspaceFolder:rubbish}/tools/dev",
+        "args": [
+          "fullclean",
+          "${file}"
+        ],
+        "options": {
+          "cwd": "${workspaceFolder:rubbish}"
+        },
+        "problemMatcher": []
+      },
+      {
+        "label": "IDF · Menuconfig",
+        "type": "process",
+        "command": "${workspaceFolder:rubbish}/tools/dev",
+        "args": [
+          "menuconfig",
+          "${file}"
+        ],
+        "options": {
+          "cwd": "${workspaceFolder:rubbish}"
+        },
+        "problemMatcher": []
+      },
+      {
+        "label": "IDF · Flash (hardware)",
+        "type": "process",
+        "command": "${workspaceFolder:rubbish}/tools/dev",
+        "args": [
+          "flash",
+          "${file}"
+        ],
+        "options": {
+          "cwd": "${workspaceFolder:rubbish}"
+        },
+        "problemMatcher": []
+      },
+      {
+        "label": "IDF · Monitor (hardware)",
+        "type": "process",
+        "command": "${workspaceFolder:rubbish}/tools/dev",
+        "args": [
+          "monitor",
+          "${file}"
+        ],
+        "options": {
+          "cwd": "${workspaceFolder:rubbish}"
+        },
+        "problemMatcher": []
+      },
+      {
+        "label": "IDF · esp-emu",
+        "type": "process",
+        "command": "${workspaceFolder:rubbish}/tools/dev",
+        "args": [
+          "emu",
+          "${file}"
+        ],
+        "options": {
+          "cwd": "${workspaceFolder:rubbish}"
+        },
+        "problemMatcher": [
+          "$gcc"
+        ]
+      },
+      {
+        "label": "IDF · esp-emu GDB server",
+        "type": "process",
+        "command": "${workspaceFolder:rubbish}/tools/dev",
+        "args": [
+          "emu-debug",
+          "${file}"
+        ],
+        "options": {
+          "cwd": "${workspaceFolder:rubbish}"
+        },
+        "problemMatcher": [
+          "$gcc"
+        ]
+      }
+    ]
+  },
+  "launch": {
+    "version": "0.2.0",
+    "configurations": [
+      {
+        "name": "Python · Current file",
+        "type": "debugpy",
+        "request": "launch",
+        "program": "${file}",
+        "python": "${workspaceFolder:rubbish}/.venv/bin/python",
+        "cwd": "${fileDirname}",
+        "console": "integratedTerminal"
+      },
+      {
+        "name": "C/C++ · Current file",
+        "type": "cppdbg",
+        "request": "launch",
+        "program": "${workspaceFolder:rubbish}/.build/${relativeFile}.out",
+        "cwd": "${fileDirname}",
+        "MIMode": "gdb",
+        "preLaunchTask": "C/C++ · Build",
+        "osx": {
+          "MIMode": "lldb"
+        }
+      },
+      {
+        "name": "esp32-hello · esp-emu (1234)",
+        "type": "cppdbg",
+        "request": "launch",
+        "program": "${workspaceFolder:esp32-hello}/build/hello_world.elf",
+        "cwd": "${workspaceFolder:esp32-hello}",
+        "MIMode": "gdb",
+        "miDebuggerPath": "${workspaceFolder:rubbish}/tools/s3-gdb",
+        "launchCompleteCommand": "exec-continue",
+        "miDebuggerServerAddress": "127.0.0.1:1234",
+        "setupCommands": [
+          {
+            "text": "set remotetimeout 20"
+          }
+        ]
+      },
+      {
+        "name": "ESP-IDF · Hardware (OpenOCD)",
+        "type": "gdbtarget",
+        "request": "attach",
+        "runOpenOCD": true,
+        "buildFlashMonitor": false,
+        "initialBreakpoint": "app_main"
+      }
+    ]
+  }
+}

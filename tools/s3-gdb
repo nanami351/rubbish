@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -e
+if command -v xtensa-esp32s3-elf-gdb >/dev/null; then exec xtensa-esp32s3-elf-gdb "$@"; fi
+bins=("${IDF_TOOLS_PATH:-$HOME/.espressif}"/tools/xtensa-esp-elf-gdb/*/xtensa-esp-elf-gdb/bin/xtensa-esp32s3-elf-gdb)
+exec "${bins[${#bins[@]}-1]}" "$@"

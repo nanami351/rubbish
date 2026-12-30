@@ -1,0 +1,60 @@
+# AoC is maintained exclusively in its own Git repository.
+/AoC/
+
+# Python environments, bytecode and tool caches
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# C/C++, CMake and clangd
+.build/
+build/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+CMakeUserPresets.json
+cmake_install.cmake
+compile_commands.json
+.cache/
+*.o
+*.obj
+*.a
+*.out
+*.debug
+*.elf
+*.dSYM/
+*.gcda
+*.gcno
+/test
+
+# ESP-IDF local output. Keep sdkconfig.defaults, sdkconfig.ci and dependencies.lock.
+sdkconfig
+sdkconfig.old
+sdkconfig.backup
+managed_components/
+*.img
+*.img.*
+/esp32-hello/test.txt
+
+# Local SDK selection written by ESP-IDF 2.3. Other VS Code files can be shared.
+/.vscode/settings.json
+/esp32-hello/.vscode/settings.json
+**/.vscode/*.local.*
+*.local.code-workspace
+
+# Local environment and temporary files
+.env
+.env.*
+!.env.example
+!.env.template
+*.log
+*.tmp
+*.swp
+*.swo
+*~
+.DS_Store
