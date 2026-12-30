@@ -1,21 +1,11 @@
+import itertools
+
 color = ['r', 'o', 'y', 'g', 'b', 'v']
 setcolor = set(color)
 
 damcode = list(map(str, open('/home/nanami/rubbish/AoC/d4/d4input.txt', 'r').read().split()))
 
-# lenmax = 0
-# for i in range(len(damcode)):
-#     if len(damcode[i]) > lenmax:
-#         lenmax = len(damcode[i])
-
-# trycode = [0] * lenmax * 2
-# count = 0
-# for j in damcode:
-#     for k in range(len(j)):
-#         trycode[k] = j[k]
-#     if (trycode.count('?') + trycode.count(0)) == lenmax * 2:
-#         count += 1
-
+# Part One
 count = 0
 
 for i in range(len(damcode)):
@@ -24,7 +14,6 @@ for i in range(len(damcode)):
     if slicec.count('?') == len(damcode[i]):
         count += 1
         flag = 0
-        print(slicec)
         continue
     for j in range(len(damcode[i]) - 1, - 1, -1):
         if flag == 0:
@@ -44,12 +33,39 @@ for i in range(len(damcode)):
     inter = dup & setcolor
     if len(inter) == 1:
         count += 1
-    elif len(inter) != 1:
-        tempc = ''.join(inter)
-        if tempc in damcode[i]:
-            count += len(tempc)
-    print(inter)
-    # print(slicec)
+    else:
+        tempc = ''.join(sorted(inter))
+        for length in range(len(inter), len(slicec) + 1):
+            arrangenum = itertools.product(tempc, repeat=length)
+            for tryarrange in arrangenum:
+                flag2 = 1
+                for pos, c in enumerate(slicec):
+                    if c != '?' and c != tryarrange[pos % length]:
+                        flag2 = 0
+                        break
+                if flag2 == 1:
+                    count += length
+                    break
+            if flag2 == 1:
+                break
 
 
 print(count)
+
+# Part Two
+barcode = ''.join(damcode)
+for length in range(1, len(barcode) + 1):
+    tryarrange = ['?'] * length
+    flag2 = 1
+    for pos, c in enumerate(barcode):
+        if c == '?':
+            continue
+        j = pos % length
+        if tryarrange[j] == '?':
+            tryarrange[j] = c
+        elif tryarrange[j] != c:
+            flag2 = 0
+            break
+    if flag2 == 1:
+        print(length)
+        break
