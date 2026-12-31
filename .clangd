@@ -11,3 +11,11 @@ If:
 CompileFlags:
   Compiler: c++
   Add: [-std=c++20, -Wall, -Wextra, -Wpedantic]
+---
+If:
+  PathExclude: esp32-hello/.*
+  PathMatch: .*\.h
+CompileFlags:
+  # Use the host driver for standalone headers without imposing a language standard.
+  Compiler: cc
+  Remove: [-xobjective-c++-header]

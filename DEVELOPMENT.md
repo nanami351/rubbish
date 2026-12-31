@@ -22,6 +22,6 @@
 
 ## 新工程与跨设备
 
-- 新 IDF 工程用无空格路径，保留自己的 CMakeLists.txt、main/、.clangd 和 sdkconfig.defaults。将相对路径加入工作区 folders，并在根 .clangd 两处 PathExclude 中加入新项目，例如 (esp32-hello|album)/.*。按需提供自己的 run.sh，并复制模拟调试条目，调整根名、芯片和 ELF 名。每个工程单独生成 sdkconfig 和 build/。
+- 新 IDF 工程用无空格路径，保留自己的 CMakeLists.txt、main/、.clangd 和 sdkconfig.defaults。将相对路径加入工作区 folders，并在根 .clangd 所有 PathExclude 中加入新项目，例如 (esp32-hello|album)/.*。项目 .clangd 中的 -mcpu 要与芯片匹配，其他芯片不要照搬 esp32s3。按需提供自己的 run.sh，并复制模拟调试条目，调整根名、芯片和 ELF 名。每个工程单独生成 sdkconfig 和 build/。
 - Nanami Album 当前为空，路径含空格，Espressif 不支持。将来可在 Mac 上用无空格的检出目录。当前它没有独立 Git 仓库，暂时只能从根仓库检出或导出项目目录。未来有独立仓库后可单独克隆，按上述独立构建流程验证，无需复制工作区。Apple Silicon 与 Intel 分别安装兼容的工具，Monterey 需核对可用版本。
 - 根仓库共享工作区文件、tools/、.clangd、.gitignore、本文、源码与项目构建配置。保留脚本执行位。设备间不复制虚拟环境、构建目录、SDK 路径、磁盘镜像或本机 sdkconfig。通过 save-defconfig 更新可共享默认值。AoC 由自己的 Git 仓库独立管理。新设备上需将 AoC 单独克隆到根目录下的 AoC/，脚本和输入文件的修改在该仓库提交。
