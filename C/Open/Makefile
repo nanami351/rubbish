@@ -4,7 +4,7 @@ usecal: usecal.c
 test: usecal
 	./usecal
 
-clean: 
+clean:
 	rm -f usecal
 
 .PHONY: test clean

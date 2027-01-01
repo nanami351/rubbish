@@ -4,7 +4,7 @@ very_trashy_calculator: very_trashy_calculator.c
 test: very_trashy_calculator
 	bash test_calculator.sh
 
-clean: 
+clean:
 	rm -f very_trashy_calculator
 
 .PHONY: test clean

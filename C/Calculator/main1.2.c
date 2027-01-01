@@ -63,7 +63,7 @@ float calculate(char *input)
                     p_opstack += 1;
                 } else if (operator == '+' && (operator_r == '*' || operator_r == '/')) {
                     opstack[p_opstack] = '+';
-                } 
+                }
             }
             else if (i == 1)
             {
