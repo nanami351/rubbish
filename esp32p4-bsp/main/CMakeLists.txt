@@ -1,0 +1,5 @@
+idf_component_register(
+    SRCS "hello_world_main.c"
+    PRIV_REQUIRES esp_lcd esp_lvgl_adapter lvgl esp_driver_jpeg
+    INCLUDE_DIRS "."
+)

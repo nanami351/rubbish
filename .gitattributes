@@ -1,0 +1,9 @@
+# Preserve exact ESP-IDF example inputs and pixel references on all platforms.
+/esp32p4-jpeg/main/assets/image.jpg binary
+/esp32p4-jpeg/golden_output.ppm binary
+/esp32p4-ppa/main/assets/image.rgb binary
+/esp32p4-ppa/golden_result.ppm binary
+
+# Bash entry points and sourced files need LF even with core.autocrlf.
+/tools/* text eol=lf
+/esp32-hello/run.sh text eol=lf
