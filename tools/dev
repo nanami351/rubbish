@@ -19,8 +19,8 @@ case "$file" in "$root"/*) ;; *) echo "File outside workspace" >&2; exit 2;; esa
 
 case "$action" in
     python) exec "$root/.venv/bin/python" "$file" "$@" ;;
-    run|emu|emu-debug) ;;
-    build|build-idf|clean|fullclean|menuconfig|save-defconfig|flash|monitor)
+    run|emu|emu-debug|emu-server|gdb|prepare|display) ;;
+    build|build-idf|merge-bin|open-display|clean|fullclean|menuconfig|save-defconfig|flash|monitor)
         if (( $# )); then
             echo "$action only accepts a file argument." >&2
             exit 2
@@ -53,11 +53,64 @@ if [[ $action == build || $action == run ]]; then
 fi
 if [[ $project == "$root" ]]; then echo "Select a file inside an ESP-IDF project" >&2; exit 2; fi
 cd "$project"
-case "$action" in
-    emu) exec ./run.sh "$@" ;;
-    emu-debug) exec ./run.sh --gdb 1234 --gdb-halt "$@" ;;
-    build-idf) action=build ;;
-esac
 # shellcheck source=tools/eim.sh
 source "$root/tools/eim.sh"
-run_idf "$action"
+
+case "$action" in
+    open-display)
+        png=${ESP_EMU_PNG:-/tmp/nanami-display.png}
+        [[ -s $png ]] || { echo "No display capture: $png" >&2; exit 1; }
+        exec code --reuse-window "$png" ;;
+    prepare)
+        if [[ $# != 1 || ! $1 -ef $project ]]; then
+            echo "Add $project as a workspace folder and select a file in it." >&2
+            exit 2
+        fi
+        shift ;;
+    emu)
+        case "${1:-}" in
+            --build-only) action=merge-bin; shift ;;
+            --server-only) action=emu-server; shift ;;
+        esac
+        if [[ $action == merge-bin && $# -gt 0 || ${1:-} == --build-only || ${1:-} == --server-only ]]; then
+            echo "Use --build-only alone, or [--server-only] [esp-emu arguments...]" >&2
+            exit 2
+        fi ;;
+esac
+
+# Lock the directory, not a file that fullclean can unlink. FD 9 survives exec.
+# Close it in EIM children so a long-lived compote helper cannot keep a lock.
+# A separate GDB client must still be able to join a running server.
+if [[ $action != gdb ]]; then
+    exec 9<.
+    if command -v flock >/dev/null; then
+        flock -n 9 || { echo "Project busy: $project" >&2; exit 1; }
+    else
+        "$root/.venv/bin/python" -c 'import fcntl; fcntl.flock(9, fcntl.LOCK_EX | fcntl.LOCK_NB)'
+    fi
+fi
+
+case "$action" in
+    build-idf) run_idf build 9<&-; exit ;;
+    clean|fullclean|menuconfig|save-defconfig|flash|monitor) run_idf "$action" 9<&-; exit ;;
+    emu-debug) set -- --gdb 1234 --gdb-halt "$@" ;;
+    emu-server|gdb) ;;
+esac
+if [[ $action != emu-server && $action != gdb ]]; then
+    run_idf build merge-bin 9<&-
+    [[ -s build/merged-binary.bin ]] || { echo "Missing merged firmware" >&2; exit 1; }
+    if [[ $action == merge-bin ]]; then exit 0; fi
+fi
+
+target=$(sed -n 's/^CONFIG_IDF_TARGET="\([^"]*\)"/\1/p' sdkconfig)
+case "$target" in
+    esp32s3) debugger=xtensa-esp32s3-elf-gdb ;;
+    esp32p4) debugger=riscv32-esp-elf-gdb ;;
+    *) echo "Unsupported simulator target: $target" >&2; exit 2 ;;
+esac
+case "$action" in
+    prepare|gdb) tool=$(eim_tool "$debugger" 9<&-) ;;
+    *) tool=$(eim_tool esp-emu 9<&-) ;;
+esac
+python=$(eim_tool python3 9<&-)
+exec "$python" "$root/tools/emu.py" "$action" "$target" "$tool" "$@"

@@ -1,5 +1,6 @@
-# AoC is maintained exclusively in its own Git repository.
+# Independent repositories.
 /AoC/
+/nanami-album/
 
 # Python environments, bytecode and tool caches
 .venv/
@@ -36,16 +37,19 @@ compile_commands.json
 sdkconfig
 sdkconfig.old
 sdkconfig.backup
+sdkconfig.old.*
+sdkconfig.backup.*
+*.bak
 managed_components/
-/esp32-hello/build-*/
-/esp32-hello/eim_config.toml
+/esp32*/build-*/
+eim_config.toml
 *.img
 *.img.*
 /esp32-hello/test.txt
 
 # Local SDK selection written by ESP-IDF 2.3. Other VS Code files can be shared.
 /.vscode/settings.json
-/esp32-hello/.vscode/settings.json
+/*/.vscode/settings.json
 **/.vscode/*.local.*
 *.local.code-workspace
 

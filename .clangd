@@ -1,21 +1,35 @@
 If:
-  PathExclude: esp32-hello/.*
+  PathExclude: (esp32[^/]*|nanami-album)/.*
   PathMatch: .*\.c
 CompileFlags:
   Compiler: cc
   Add: [-std=c17, -Wall, -Wextra, -Wpedantic]
 ---
 If:
-  PathExclude: esp32-hello/.*
+  PathExclude: (esp32[^/]*|nanami-album)/.*
   PathMatch: .*\.(cpp|cc|cxx|C|hpp|hh|hxx)
 CompileFlags:
   Compiler: c++
   Add: [-std=c++20, -Wall, -Wextra, -Wpedantic]
 ---
 If:
-  PathExclude: esp32-hello/.*
+  PathExclude: (esp32[^/]*|nanami-album)/.*
   PathMatch: .*\.h
 CompileFlags:
   # Use the host driver for standalone headers without imposing a language standard.
   Compiler: cc
   Remove: [-xobjective-c++-header]
+---
+If:
+  PathMatch: (esp32(s3|p4)[^/]*|nanami-album)/.*
+CompileFlags:
+  CompilationDatabase: Ancestors
+  BuiltinHeaders: QueryDriver
+  Remove: [-fno-shrink-wrap, -fstrict-volatile-bitfields, -fno-tree-switch-conversion,
+           -fzero-init-padding-bits=all, -fno-malloc-dce]
+---
+If:
+  PathMatch: esp32s3[^/]*/.*
+CompileFlags:
+  Add: [-mcpu=esp32s3]
+  Remove: [-mdisable-hardware-atomics]
