@@ -153,6 +153,19 @@
         "problemMatcher": []
       },
       {
+        "label": "IDF · Save defconfig",
+        "type": "process",
+        "command": "${workspaceFolder:rubbish}/tools/dev",
+        "args": [
+          "save-defconfig",
+          "${file}"
+        ],
+        "options": {
+          "cwd": "${workspaceFolder:rubbish}"
+        },
+        "problemMatcher": []
+      },
+      {
         "label": "IDF · Flash (hardware)",
         "type": "process",
         "command": "${workspaceFolder:rubbish}/tools/dev",
@@ -177,6 +190,20 @@
           "cwd": "${workspaceFolder:rubbish}"
         },
         "problemMatcher": []
+      },
+      {
+        "label": "IDF · Prepare esp-emu",
+        "type": "process",
+        "command": "${workspaceFolder:esp32-hello}/run.sh",
+        "args": [
+          "--build-only"
+        ],
+        "options": {
+          "cwd": "${workspaceFolder:esp32-hello}"
+        },
+        "problemMatcher": [
+          "$gcc"
+        ]
       },
       {
         "label": "IDF · esp-emu",
@@ -235,18 +262,28 @@
         }
       },
       {
-        "name": "esp32-hello · esp-emu (1234)",
+        "name": "esp32-hello · esp-emu",
         "type": "cppdbg",
         "request": "launch",
         "program": "${workspaceFolder:esp32-hello}/build/hello_world.elf",
         "cwd": "${workspaceFolder:esp32-hello}",
+        "preLaunchTask": "IDF · Prepare esp-emu",
         "MIMode": "gdb",
         "miDebuggerPath": "${workspaceFolder:rubbish}/tools/s3-gdb",
-        "launchCompleteCommand": "exec-continue",
         "miDebuggerServerAddress": "127.0.0.1:1234",
+        "debugServerPath": "${workspaceFolder:esp32-hello}/run.sh",
+        "debugServerArgs": "--server-only --gdb 1234 --gdb-halt",
+        "serverStarted": "GDB stub listening on :1234",
+        "serverLaunchTimeout": 30000,
+        "filterStdout": true,
+        "filterStderr": true,
+        "launchCompleteCommand": "exec-continue",
         "setupCommands": [
           {
             "text": "set remotetimeout 20"
+          },
+          {
+            "text": "set pagination off"
           }
         ]
       },
