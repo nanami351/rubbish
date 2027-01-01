@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Build an unpartitioned FAT32 test volume without mounting it.
+set -euo pipefail
+unset CDPATH
+root=$(cd -P -- "$(dirname -- "$0")/.." && pwd)
+photo=false
+if [[ ${1:-} == --photo ]]; then photo=true; shift; fi
+if [[ $# != 1 || -z ${1:-} || $1 == -* || $1 == *,* ]]; then
+    echo 'Usage: tools/make-sdcard [--photo] PATH.img  (new image only, no commas)' >&2
+    exit 2
+fi
+out=$1
+if [[ -e $out || -L $out ]]; then
+    echo "Refusing to overwrite: $out" >&2
+    exit 1
+fi
+for tool in mkfs.fat mcopy; do
+    command -v "$tool" >/dev/null || { echo "Missing $tool (dosfstools, mtools)" >&2; exit 1; }
+done
+
+# Use the same filesystem for staging and publication. A hard link fails
+# atomically if another invocation has already created the destination.
+umask 077
+tmp=$(mktemp -d "$(dirname -- "$out")/.sdcard.XXXXXXXX")
+trap 'rm -f -- "$tmp/card.img" "$tmp/test.txt"; rmdir -- "$tmp"' EXIT
+mkfs.fat -F 32 -n NANAMI -C "$tmp/card.img" 65536
+printf 'nanami SD card test\r\n' > "$tmp/test.txt"
+mcopy -i "$tmp/card.img" "$tmp/test.txt" ::/test.txt
+if $photo; then
+    mcopy -i "$tmp/card.img" "$root/esp32p4-jpeg/main/assets/image.jpg" ::/photo.jpg
+fi
+ln "$tmp/card.img" "$out"
+printf 'Created %s (64 MiB FAT32). S3 and album-test use ro. SDMMC writes to its image.\n' "$out"
