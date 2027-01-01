@@ -1,23 +1,42 @@
 #!/usr/bin/env bash
 set -eo pipefail
-root=$(cd "$(dirname "$0")/.." && pwd -P)
+unset CDPATH
+root=$(cd -P -- "$(dirname -- "$0")/.." && pwd)
+if (( $# < 2 )); then
+    echo "Usage: tools/dev ACTION FILE [program or emulator arguments...]" >&2
+    exit 2
+fi
 action=$1
 file=$2
-cd "$(dirname "$file")"
+shift 2
+if [[ ! -f $file ]]; then
+    echo "File not found: $file" >&2
+    exit 2
+fi
+cd -P -- "$(dirname -- "$file")"
 file="$PWD/${file##*/}"
 case "$file" in "$root"/*) ;; *) echo "File outside workspace" >&2; exit 2;; esac
-if [[ $action == python ]]; then
-    exec "$root/.venv/bin/python" "$file"
-fi
+
+case "$action" in
+    python) exec "$root/.venv/bin/python" "$file" "$@" ;;
+    run|emu|emu-debug) ;;
+    build|build-idf|clean|fullclean|menuconfig|save-defconfig|flash|monitor)
+        if (( $# )); then
+            echo "$action only accepts a file argument." >&2
+            exit 2
+        fi ;;
+    *) echo "Unknown action: $action" >&2; exit 2 ;;
+esac
+
 project=$PWD
-while [[ $project != / ]]; do
+while [[ $project != "$root" ]]; do
     if [[ -f "$project/CMakeLists.txt" ]] && grep -Eq 'tools/cmake/project(\.cmake|_include\.cmake)' "$project/CMakeLists.txt"; then
         break
     fi
-    project=$(dirname "$project")
+    project=${project%/*}
 done
 if [[ $action == build || $action == run ]]; then
-    if [[ $project != / ]]; then
+    if [[ $project != "$root" ]]; then
         echo "ESP-IDF project detected. Use ESP-IDF Build." >&2
         exit 2
     fi
@@ -29,18 +48,16 @@ if [[ $action == build || $action == run ]]; then
     out="$root/.build/${file#"$root"/}.out"
     mkdir -p "$(dirname "$out")"
     "$compiler" -std="$std" -Wall -Wextra -Wpedantic -g -O0 -fno-omit-frame-pointer "$file" -o "$out"
-    if [[ $action == run ]]; then exec "$out"; fi
+    if [[ $action == run ]]; then exec "$out" "$@"; fi
     exit 0
 fi
-if [[ $project == / ]]; then echo "Select a file inside an ESP-IDF project" >&2; exit 2; fi
+if [[ $project == "$root" ]]; then echo "Select a file inside an ESP-IDF project" >&2; exit 2; fi
 cd "$project"
 case "$action" in
-    emu) exec ./run.sh ;;
-    emu-debug) exec ./run.sh --gdb 1234 --gdb-halt ;;
+    emu) exec ./run.sh "$@" ;;
+    emu-debug) exec ./run.sh --gdb 1234 --gdb-halt "$@" ;;
     build-idf) action=build ;;
-    clean|fullclean|menuconfig|flash|monitor) ;;
-    *) exit 2 ;;
 esac
-unset VIRTUAL_ENV PYTHONHOME
-source "${IDF_PATH:-$HOME/esp/esp-idf}/export.sh" >/dev/null
-exec "$IDF_PYTHON_ENV_PATH/bin/python3" "$IDF_PATH/tools/idf.py" "$action"
+# shellcheck source=tools/eim.sh
+source "$root/tools/eim.sh"
+run_idf "$action"

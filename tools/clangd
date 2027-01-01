@@ -1,6 +1,30 @@
 #!/usr/bin/env bash
-set -e
-if [[ -n $ESP_CLANGD ]]; then exec "$ESP_CLANGD" "$@"; fi
-bins=("${IDF_TOOLS_PATH:-$HOME/.espressif}"/tools/esp-clangd/*/esp-clangd/bin/clangd)
-if [[ -x ${bins[0]} ]]; then exec "${bins[${#bins[@]}-1]}" "$@"; fi
-exec clangd "$@"
+set -eo pipefail
+
+if [[ -n ${ESP_CLANGD:-} ]]; then
+    exec "$ESP_CLANGD" "$@"
+fi
+
+# Prefer the selected SDK, including installations outside ~/.espressif.
+if command -v eim >/dev/null 2>&1; then
+    # shellcheck source=tools/eim.sh
+    source "$(dirname -- "$0")/eim.sh"
+    if server=$(eim_tool clangd 2>/dev/null) && [[ ! $server -ef $0 ]]; then
+        exec "$server" "$@"
+    fi
+fi
+
+# Support both layouts even on a machine without EIM.
+tools_dir=${IDF_TOOLS_PATH:-$HOME/.espressif}
+bins=("$tools_dir"/{tools/,}esp-clangd/*/esp-clangd/bin/clangd)
+for ((i=${#bins[@]}-1; i>=0; --i)); do
+    if [[ -f ${bins[i]} && -x ${bins[i]} ]]; then
+        exec "${bins[i]}" "$@"
+    fi
+done
+# Avoid launching this wrapper recursively if tools/ is on PATH.
+if server=$(type -P clangd) && [[ ! $server -ef $0 ]]; then
+    exec "$server" "$@"
+fi
+echo "clangd not found. Install clangd or set ESP_CLANGD to its executable." >&2
+exit 1
