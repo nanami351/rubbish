@@ -37,6 +37,8 @@ sdkconfig
 sdkconfig.old
 sdkconfig.backup
 managed_components/
+/esp32-hello/build-*/
+/esp32-hello/eim_config.toml
 *.img
 *.img.*
 /esp32-hello/test.txt
